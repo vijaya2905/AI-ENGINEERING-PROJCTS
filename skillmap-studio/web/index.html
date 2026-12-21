@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillMap Studio — Career skill gap analyzer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="header-inner">
+    <div class="brand"><span class="mark" aria-hidden="true">S</span><span>SkillMap <span class="soft">Studio</span></span></div>
+    <span class="local"><span class="dot"></span> Local analysis</span>
+  </div></header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">CAREER PREPARATION</p><h1>Find your next skill.</h1><p class="lead">Compare your skills with a real job description and turn the gaps into a practical learning plan.</p></div>
+    </section>
+    <form id="analysis-form">
+      <div class="inputs">
+        <section class="panel input-panel">
+          <label for="profile">Your profile</label>
+          <p>Paste resume text, project experience or a list of skills.</p>
+          <textarea id="profile" required maxlength="25000" placeholder="Example: BCA graduate with Python, SQL and Excel skills…"></textarea>
+          <div class="counter" id="profile-count">0 / 25,000 characters</div>
+        </section>
+        <section class="panel input-panel">
+          <label for="job">Target job description</label>
+          <p>Paste the skills and tasks from a role you're applying for.</p>
+          <textarea id="job" required maxlength="25000" placeholder="Example: Looking for a data analyst with SQL and Power BI…"></textarea>
+          <div class="counter" id="job-count">0 / 25,000 characters</div>
+        </section>
+      </div>
+      <div class="actions">
+        <button class="secondary" type="button" id="sample">Load sample</button>
+        <button class="secondary" type="button" id="clear">Clear</button>
+        <button class="primary" id="analyze" type="submit">Analyze skills <span aria-hidden="true">→</span></button>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+    <section id="results" hidden>
+      <div class="section-head"><h2>Analysis report</h2><button type="button" class="secondary" id="export">Export report (JSON)</button></div>
+      <div class="metrics">
+        <div class="panel metric"><span>Skill coverage</span><strong id="coverage">—</strong><progress id="coverage-bar" max="100" value="0"></progress><small id="coverage-desc"></small></div>
+        <div class="panel metric"><span>Text similarity</span><strong id="similarity">—</strong><progress id="similarity-bar" max="100" value="0"></progress><small>Cosine similarity of word frequencies</small></div>
+        <div class="panel metric"><span>Skills to review</span><strong id="gap-count">—</strong><small>Named job skills not mentioned in your profile</small></div>
+      </div>
+      <div class="inputs skills">
+        <section class="panel"><h3>Matched skills</h3><div class="chips" id="matched"></div></section>
+        <section class="panel"><h3>Skills to review</h3><div class="chips missing" id="missing"></div></section>
+      </div>
+      <div class="inputs">
+        <section class="panel"><h3>Suggested learning tasks</h3><ol id="tasks" class="detail-list"></ol></section>
+        <section class="panel"><h3>Interview practice</h3><ol id="questions" class="detail-list"></ol></section>
+      </div>
+      <p class="note" id="note"></p>
+    </section>
+    <footer>No external AI service. No file uploads. Text is analyzed locally and isn't intentionally saved by the app. Review the results yourself.</footer>
+  </main>
+</body>
+</html>
