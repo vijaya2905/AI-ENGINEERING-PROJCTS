@@ -1,9 +1,12 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 let latest = null;
-const fields = [$("profile"), $("job")];
+const fields = [$("profile"), $("job"), $("custom-skills")];
 function refreshCounts() {
-  for (const field of fields) $(field.id + "-count").textContent = field.value.length.toLocaleString() + " / 25,000 characters";
+  for (const field of fields) {
+    const counter = $(field.id + "-count");
+    if (counter) counter.textContent = field.value.length.toLocaleString() + " / 25,000 characters";
+  }
 }
 function invalidate() {
   latest = null;
@@ -68,21 +71,26 @@ function render(data) {
 $("analysis-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const profile = $("profile").value, job = $("job").value;
+  const customSkills = $("custom-skills").value.split(/[\n,]/).map((skill) => skill.trim()).filter(Boolean);
   $("message").textContent = "";
   $("analyze").disabled = true;
   try {
     const response = await fetch("/api/analyze", {
       method: "POST", headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({profile, job})
+      body: JSON.stringify({profile, job, custom_skills: customSkills})
     });
-    const data = await response.json();
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("The local server returned an unreadable response. Restart it with python app.py and try again."); }
     if (!response.ok) throw new Error(data.error || "Analysis failed.");
     // Editing while a request is running invalidates that response.
-    if ($("profile").value !== profile || $("job").value !== job) return;
+    if ($("profile").value !== profile || $("job").value !== job || $("custom-skills").value.split(/[\n,]/).map((skill) => skill.trim()).filter(Boolean).join("\0") !== customSkills.join("\0")) return;
     latest = data; render(data);
     $("message").textContent = "Analysis complete. Review your report below.";
   } catch (error) {
-    $("message").textContent = error.message || "Could not connect to the local server.";
+    $("message").textContent = error instanceof TypeError
+      ? "Can't reach SkillMap Studio. Check that python app.py is still running in the terminal, then try again."
+      : error.message || "Analysis failed. Check your inputs and try again.";
   } finally { $("analyze").disabled = false; }
 });
 $("export").addEventListener("click", () => {

@@ -51,7 +51,7 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError("Send a JSON object.")
-            result = analyze(data.get("profile"), data.get("job"))
+            result = analyze(data.get("profile"), data.get("job"), data.get("custom_skills", []))
         except (ValueError, UnicodeError, RecursionError) as exc:
             self.json_response(400, {"error": str(exc) or "Invalid input."})
             return
